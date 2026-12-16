@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="التقويم الهجري">
+<meta name="theme-color" content="#0c1626">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>التقويم الهجري</title>
+<meta name="claude:search" content="تطبيق تقويم هجري بالعربية يعرض الشهر الهجري بأيامه وما يقابلها من التاريخ الميلادي حسب تقويم أم القرى. يتنقل المستخدم بين الأشهر، ويضغط على أي يوم ليرى تفاصيله، ويحوّل التواريخ بين الهجري والميلادي، ويرى المناسبات القادمة كرمضان والعيدين وعرفة. تصميم ليلي بلون كحلي عميق وقمر ذهبي يتغير شكله مع اليوم الهجري. Hijri Islamic calendar app with date converter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1626;--s1:#13213a;--s2:#1b2d4c;--line:#263b5f;--ink:#eef2f8;--mut:#9eb0c8;--gold:#e8b649;--rose:#ff6f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Amiri,serif;font-weight:700;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+body{-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(120% 140% at 15% 0%,#1f3762 0%,#0c1626 60%);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 70% 20%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 85% 70%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 80%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 55% 45%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 10% 65%,#fff6 50%,transparent 51%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding-block:34px 30px;padding-top:calc(34px + env(safe-area-inset-top));position:relative}
+.kick{color:var(--mut);margin:0 0 6px}
+.today-h{font-size:clamp(36px,7vw,56px);color:var(--ink)}
+.today-g{font-size:18px;color:var(--mut);margin-top:10px}
+.today-p{display:inline-block;margin-top:14px;padding:4px 14px;border:1px solid var(--line);border-radius:99px;color:var(--gold);font-size:14px}
+.moon{width:clamp(110px,22vw,180px);filter:drop-shadow(0 0 28px #e8b64955)}
+@media(max-width:560px){.hero .wrap{grid-template-columns:minmax(0,1fr) 104px}.moon{width:104px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kick" id="tWd">اليوم</p>
+      <h1 class="today-h" id="tH">…</h1>
+      <div class="today-g" id="tG"></div>
+      <div class="today-p" id="tP"></div>
+    </div>
+    <svg class="moon" id="tMoon" viewBox="-55 -55 110 110" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<style>
+main.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;padding-block:24px}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mtitle{flex:1;text-align:center}
+.mtitle h2{font-size:clamp(28px,5vw,38px)}
+.mtitle small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.mtitle .tag{color:var(--gold);font-size:13px}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-size:22px;line-height:1}
+.nav:hover{border-color:var(--gold)}
+.todayBtn{display:block;margin:0 auto 12px;background:none;border:1px solid var(--line);border-radius:99px;padding:6px 16px;min-height:40px;cursor:pointer;color:var(--gold);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{text-align:center;color:var(--mut);font-size:13px;padding-bottom:4px}
+.day{position:relative;aspect-ratio:1/1.05;border-radius:12px;background:var(--s2);border:1px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;transition:border-color .15s,transform .15s}
+.day:hover{border-color:#e8b64988}
+.day b{font-family:Amiri,serif;font-size:clamp(18px,3.6vw,26px);line-height:1}
+.day span{font-size:clamp(10px,1.8vw,12px);color:var(--mut);margin-top:3px;white-space:nowrap}
+.day.empty{background:none;cursor:default}
+.day.fri b{color:#cfe0f5}
+.day.w::after{content:"";position:absolute;top:6px;left:6px;width:6px;height:6px;border-radius:50%;background:var(--mut)}
+.day.o{background:#3a1f35}
+.day.o::after{content:"";position:absolute;top:6px;left:6px;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+.day.today{background:var(--gold);color:#1a1205}
+.day.today span{color:#4a3510}
+.day.sel{border-color:var(--ink);transform:scale(1.04)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;color:var(--mut);font-size:13px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+</style>
+<main class="wrap">
+  <section class="card" aria-label="الشهر">
+    <div class="mhead">
+      <button class="nav" id="prev" aria-label="الشهر السابق">‹</button>
+      <div class="mtitle"><h2 id="mName"></h2><small id="mSub"></small></div>
+      <button class="nav" id="next" aria-label="الشهر التالي">›</button>
+    </div>
+    <button class="todayBtn" id="goToday">العودة إلى اليوم</button>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--gold)"></i>اليوم</span>
+      <span><i style="background:var(--rose)"></i>مناسبة</span>
+      <span><i style="background:var(--mut)"></i>الأيام البيض</span>
+    </div>
+  </section>
+
+<style>
+aside{display:grid;gap:22px;align-content:start}
+.det h3,.up h3{font-size:24px;margin-bottom:10px}
+.detTop{display:flex;gap:14px;align-items:center}
+.detTop svg{width:64px;flex:none}
+.big{font-family:Amiri,serif;font-size:28px;line-height:1.15}
+.mut{color:var(--mut)}
+.pill{display:inline-block;margin-top:10px;padding:3px 12px;border-radius:99px;background:#3a1f35;color:#ffc2cc;font-size:14px}
+.note{margin:10px 0 0;font-size:14px;color:var(--gold)}
+.uplist{list-style:none;margin:0;padding:0}
+.uplist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.uplist li:first-child{border-top:0}
+.uplist .n{font-weight:600}
+.uplist small{display:block;color:var(--mut);font-size:13px}
+.cnt{flex:none;text-align:center;min-width:64px}
+.cnt b{display:block;font-family:Amiri,serif;font-size:26px;color:var(--gold);line-height:1}
+.cnt small{font-size:12px}
+</style>
+  <aside>
+    <section class="card det" aria-live="polite">
+      <h3>تفاصيل اليوم</h3>
+      <div id="det"></div>
+    </section>
+    <section class="card up">
+      <h3>المناسبات القادمة</h3>
+      <ul class="uplist" id="up"></ul>
+    </section>
+  </aside>
+</main>
+
+<style>
+.conv{background:var(--s1);border-top:1px solid var(--line);padding-block:28px}
+.conv h2{font-size:clamp(28px,5vw,36px);margin-bottom:16px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.cbox{background:var(--s2);border-radius:16px;padding:18px}
+.cbox h3{font-size:22px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>*{flex:1 1 90px}
+input,select{min-height:46px;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+input[type=date]{flex-basis:100%}
+.res{margin-top:14px;min-height:60px;padding:12px 14px;border-radius:12px;background:var(--bg);border-inline-start:3px solid var(--gold)}
+.res .big{font-size:24px}
+.show{margin-top:10px;background:none;border:0;color:var(--gold);cursor:pointer;padding:6px 0;min-height:40px;text-decoration:underline}
+footer{padding:22px 18px calc(36px + env(safe-area-inset-bottom));color:var(--mut);font-size:14px}
+</style>
+<section class="conv">
+  <div class="wrap">
+    <h2>محوّل التاريخ</h2>
+    <div class="cgrid">
+      <div class="cbox">
+        <h3>من الميلادي إلى الهجري</h3>
+        <div class="row"><input type="date" id="gIn" aria-label="التاريخ الميلادي"></div>
+        <div class="res" id="gOut"></div>
+        <button class="show" id="gShow">اعرضه في التقويم</button>
+      </div>
+      <div class="cbox">
+        <h3>من الهجري إلى الميلادي</h3>
+        <div class="row">
+          <select id="hD" aria-label="اليوم"></select>
+          <select id="hM" aria-label="الشهر"></select>
+          <input type="number" id="hY" min="1343" max="1500" inputmode="numeric" aria-label="السنة">
+        </div>
+        <div class="res" id="hOut"></div>
+        <button class="show" id="hShow">اعرضه في التقويم</button>
+      </div>
+    </div>
+  </div>
+</section>
+<footer class="wrap">التواريخ محسوبة وفق تقويم أم القرى، وقد يختلف بدء الشهر يومًا واحدًا بحسب رؤية الهلال في بلدك.</footer>
+
+<script>
+{
+const HM=['محرّم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوّال','ذو القعدة','ذو الحجة'];
+const GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const SACRED=[1,7,11,12];
+const OCC={'1-1':'رأس السنة الهجرية','1-9':'تاسوعاء','1-10':'يوم عاشوراء','9-1':'بداية شهر رمضان','9-21':'العشر الأواخر من رمضان','10-1':'عيد الفطر','12-1':'بداية عشر ذي الحجة','12-8':'يوم التروية','12-9':'يوم عرفة','12-10':'عيد الأضحى','12-11':'أيام التشريق','12-12':'أيام التشريق','12-13':'أيام التشريق'};
+const ar=n=>String(n);
+const $=id=>document.getElementById(id);
+const F=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+const hij=dt=>{const p={};for(const x of F.formatToParts(dt))p[x.type]=x.value;return{y:parseInt(p.year),m:+p.month,d:+p.day}};
+const D=(y,m,d)=>new Date(y,m,d,12);
+const add=(dt,n)=>D(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);
+const cmp=(a,b)=>(a.y-b.y)||(a.m-b.m)||(a.d-b.d);
+const diffDays=(a,b)=>Math.round((D(a.getFullYear(),a.getMonth(),a.getDate())-D(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);
+const cache={};
+function mStart(y,m){
+  const k=y+'-'+m;if(cache[k])return cache[k];
+  let est=add(D(622,6,16),Math.floor((y-1)*354.367+(m-1)*29.5306));
+  for(let i=0;i<120;i++){
+    const h=hij(est),c=cmp(h,{y,m,d:1});if(!c)break;
+    let j=-((h.y-y)*354+(h.m-m)*29+(h.d-1));if(!j)j=c>0?-1:1;
+    est=add(est,j);
+  }
+  return cache[k]=est;
+}
+const nextM=(y,m)=>m==12?[y+1,1]:[y,m+1];
+const prevM=(y,m)=>m==1?[y-1,12]:[y,m-1];
+const mLen=(y,m)=>diffDays(mStart(...nextM(y,m)),mStart(y,m));
+const occ=h=>OCC[h.m+'-'+h.d]||null;
+const white=h=>h.d>=13&&h.d<=15;
+const hStr=h=>`${ar(h.d)} ${HM[h.m-1]} ${ar(h.y)} هـ`;
+const gStr=dt=>`${ar(dt.getDate())} ${GM[dt.getMonth()]} ${ar(dt.getFullYear())} م`;
+function phase(d){
+  if(d<=1)return'ولادة الهلال';if(d<=6)return'هلال';if(d<=8)return'التربيع الأول';if(d<=13)return'أحدب متزايد';
+  if(d<=16)return'بدر';if(d<=21)return'أحدب متناقص';if(d<=23)return'التربيع الأخير';if(d<=28)return'هلال متناقص';return'محاق';
+}
+function moon(d){
+  const R=50,f=Math.min(Math.max((d-0.5)/29.53,0.02),0.98),k=Math.cos(2*Math.PI*f),rx=Math.abs(k)*R;
+  const wax=f<0.5,sw=wax?(k>0?0:1):(k<0?0:1);
+  const path=`M0,${-R}A${R},${R} 0 0 ${wax?1:0} 0,${R}A${rx},${R} 0 0 ${sw} 0,${-R}Z`;
+  return`<circle r="${R}" fill="#1d2c45"/><path d="${path}" fill="#f3cf72"/><circle r="${R}" fill="none" stroke="#e8b64944"/>`;
+}
+const today=(()=>{const n=new Date();return D(n.getFullYear(),n.getMonth(),n.getDate())})();
+const tH=hij(today);
+let cur={y:tH.y,m:tH.m},sel=today;
+
+$('tWd').textContent='اليوم، '+WD[today.getDay()];
+$('tH').textContent=hStr(tH);
+$('tG').textContent=gStr(today);
+$('tP').textContent='القمر: '+phase(tH.d);
+$('tMoon').innerHTML=moon(tH.d);
+
+function render(){
+  const{y,m}=cur,st=mStart(y,m),len=mLen(y,m),end=add(st,len-1);
+  $('mName').textContent=`${HM[m-1]} ${ar(y)}`;
+  const g1=GM[st.getMonth()],g2=GM[end.getMonth()];
+  const yr=st.getFullYear()==end.getFullYear()?ar(end.getFullYear()):`${ar(st.getFullYear())} – ${ar(end.getFullYear())}`;
+  $('mSub').innerHTML=`${g1==g2?g1:g1+' – '+g2} ${yr} · ${ar(len)} يومًا`+(SACRED.includes(m)?' · <span class="tag">من الأشهر الحرم</span>':'');
+  let h=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(w=>`<div class="wd">${w}</div>`).join('');
+  const off=(st.getDay()+1)%7;
+  h+='<div class="day empty"></div>'.repeat(off);
+  for(let i=0;i<len;i++){
+    const dt=add(st,i),hh={y,m,d:i+1},o=occ(hh);
+    const cls=['day',dt.getDay()==5?'fri':'',o?'o':white(hh)?'w':'',!diffDays(dt,today)?'today':'',!diffDays(dt,sel)?'sel':''].join(' ');
+    h+=`<button class="${cls}" data-i="${i}" aria-label="${hStr(hh)}، ${gStr(dt)}${o?'، '+o:''}"><b>${ar(i+1)}</b><span>${ar(dt.getDate())} ${GM[dt.getMonth()].slice(0,5)}</span></button>`;
+  }
+  $('grid').innerHTML=h;
+  detail();
+}
+function detail(){
+  const h=hij(sel),o=occ(h),n=diffDays(sel,today),wd=sel.getDay();
+  const rel=n==0?'اليوم':n>0?`بعد ${ar(n)} ${n<=10&&n>2?'أيام':'يومًا'}`:`قبل ${ar(-n)} ${-n<=10&&-n>2?'أيام':'يومًا'}`;
+  let notes=[];
+  if(wd==1||wd==4)notes.push('من أيام صيام التطوّع (الاثنين والخميس)');
+  if(white(h))notes.push('من الأيام البيض (13 و14 و15)');
+  if(wd==5)notes.push('يوم الجمعة');
+  $('det').innerHTML=`<div class="detTop"><svg viewBox="-55 -55 110 110" aria-hidden="true">${moon(h.d)}</svg><div><div class="big">${WD[wd]}، ${hStr(h)}</div><div class="mut">${gStr(sel)} · ${rel}</div></div></div>`+
+    (o?`<span class="pill">${o}</span>`:'')+notes.map(t=>`<p class="note">${t}</p>`).join('');
+}
+function go(dt){sel=dt;const h=hij(dt);cur={y:h.y,m:h.m};render();}
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button.day');if(!b)return;sel=add(mStart(cur.y,cur.m),+b.dataset.i);render();});
+$('prev').onclick=()=>{const[y,m]=prevM(cur.y,cur.m);if(y<1343)return;cur={y,m};render();};
+$('next').onclick=()=>{const[y,m]=nextM(cur.y,cur.m);if(y>1500)return;cur={y,m};render();};
+$('goToday').onclick=()=>go(today);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key=='ArrowRight')$('prev').click();if(e.key=='ArrowLeft')$('next').click();});
+
+// upcoming
+{
+  const seen=new Set(),list=[];
+  for(let i=0;i<420&&list.length<6;i++){
+    const dt=add(today,i),h=hij(dt);let o=occ(h);
+    if(!o||seen.has(o))continue;seen.add(o);list.push({dt,h,o,i});
+  }
+  $('up').innerHTML=list.map((x,j)=>`<li data-j="${j}" tabindex="0"><div><span class="n">${x.o}</span><small>${hStr(x.h)} · ${gStr(x.dt)}</small></div><div class="cnt">${x.i?`<b>${ar(x.i)}</b><small>يومًا</small>`:'<b>اليوم</b>'}</div></li>`).join('');
+  const pick=e=>{const li=e.target.closest('li');if(li)go(list[+li.dataset.j].dt);};
+  $('up').addEventListener('click',pick);
+  $('up').addEventListener('keydown',e=>{if(e.key=='Enter')pick(e);});
+}
+
+// converter
+const pad=n=>String(n).padStart(2,'0');
+$('gIn').value=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+let gDate=today,hDate=null;
+function convG(){
+  const v=$('gIn').value;if(!v){$('gOut').innerHTML='<span class="mut">اختر تاريخًا</span>';return;}
+  const[a,b,c]=v.split('-').map(Number);gDate=D(a,b-1,c);
+  const h=hij(gDate);
+  $('gOut').innerHTML=`<div class="big">${hStr(h)}</div><div class="mut">${WD[gDate.getDay()]}${occ(h)?' · '+occ(h):''}</div>`;
+}
+$('hD').innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">${ar(i+1)}</option>`).join('');
+$('hM').innerHTML=HM.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('');
+$('hD').value=tH.d;$('hM').value=tH.m;$('hY').value=tH.y;
+function convH(){
+  const d=+$('hD').value,m=+$('hM').value,y=+$('hY').value;
+  if(!y||y<1343||y>1500){hDate=null;$('hOut').innerHTML='<span class="mut">أدخل سنة بين 1343 و1500</span>';return;}
+  const len=mLen(y,m);
+  if(d>len){hDate=null;$('hOut').innerHTML=`<span class="mut">شهر ${HM[m-1]} ${ar(y)} عدد أيامه ${ar(len)} فقط</span>`;return;}
+  hDate=add(mStart(y,m),d-1);
+  $('hOut').innerHTML=`<div class="big">${gStr(hDate)}</div><div class="mut">${WD[hDate.getDay()]}${occ({y,m,d})?' · '+occ({y,m,d}):''}</div>`;
+}
+$('gIn').addEventListener('input',convG);
+['hD','hM','hY'].forEach(id=>$(id).addEventListener('input',convH));
+const toCal=dt=>{if(!dt)return;go(dt);document.querySelector('main').scrollIntoView({behavior:'smooth'});};
+$('gShow').onclick=()=>toCal(gDate);
+$('hShow').onclick=()=>toCal(hDate);
+convG();convH();render();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const n=new Date();if(n.getDate()!==window.__d){location.reload()}}});window.__d=new Date().getDate();
+</script>
+</body>
+</html>
